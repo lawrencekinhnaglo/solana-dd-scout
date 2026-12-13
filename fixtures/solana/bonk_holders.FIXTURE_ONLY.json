@@ -1,0 +1,48 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "context": {
+      "apiVersion": "2.0.0",
+      "slot": 0
+    },
+    "value": [
+      {
+        "address": "FiXTURE1111111111111111111111111111111111",
+        "amount": "1000000000000000",
+        "decimals": 5,
+        "uiAmount": 10000000000,
+        "uiAmountString": "10000000000"
+      },
+      {
+        "address": "FiXTURE2222222222222222222222222222222222",
+        "amount": "500000000000000",
+        "decimals": 5,
+        "uiAmount": 5000000000,
+        "uiAmountString": "5000000000"
+      },
+      {
+        "address": "FiXTURE3333333333333333333333333333333333",
+        "amount": "250000000000000",
+        "decimals": 5,
+        "uiAmount": 2500000000,
+        "uiAmountString": "2500000000"
+      },
+      {
+        "address": "FiXTURE4444444444444444444444444444444444",
+        "amount": "100000000000000",
+        "decimals": 5,
+        "uiAmount": 1000000000,
+        "uiAmountString": "1000000000"
+      },
+      {
+        "address": "FiXTURE5555555555555555555555555555555555",
+        "amount": "50000000000000",
+        "decimals": 5,
+        "uiAmount": 500000000,
+        "uiAmountString": "500000000"
+      }
+    ]
+  },
+  "_fixture_note": "SYNTHETIC for offline demos only. Not live holder data. Live mode will call getTokenLargestAccounts and may return unavailable on public RPC rate limits."
+}

@@ -1,0 +1,24 @@
+{
+  "name": "solana-dd-scout",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Long Tail AI Agents track: Solana token due-diligence agent grounded in CoinGecko + Solana RPC",
+  "type": "module",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "dd": "tsx src/cli.ts due-diligence",
+    "watch": "tsx src/cli.ts watch",
+    "serve": "tsx src/server.ts",
+    "test": "tsx --test test/*.test.ts",
+    "demo:fixture": "env DATA_MODE=fixture tsx src/cli.ts due-diligence BONK",
+    "demo:live": "env DATA_MODE=live tsx src/cli.ts due-diligence BONK"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "tsx": "^4.20.5",
+    "@types/node": "^22.10.1"
+  }
+}

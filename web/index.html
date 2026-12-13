@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Solana DD Scout — CoinGecko + Solana</title>
+  <style>
+    :root { color-scheme: dark; --bg:#0b1020; --card:#141b2f; --ink:#e8eefc; --muted:#9aa7c7; --accent:#6ea8fe; --ok:#3ddc97; --warn:#ffd166; --bad:#ff6b6b; }
+    body { margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background:linear-gradient(180deg,#0b1020,#10182b 40%,#0b1020); color:var(--ink); }
+    main { max-width: 980px; margin: 0 auto; padding: 32px 20px 64px; }
+    h1 { font-size: 1.6rem; margin: 0 0 8px; }
+    .sub { color: var(--muted); margin-bottom: 20px; line-height: 1.45; }
+    .banner { display:inline-block; padding:6px 10px; border-radius:999px; background:#1c2744; color:var(--accent); font-size:12px; margin-bottom:16px; }
+    .row { display:flex; gap:10px; flex-wrap:wrap; }
+    input { flex:1; min-width:220px; padding:12px 14px; border-radius:12px; border:1px solid #2a3557; background:#0e1528; color:var(--ink); }
+    button { padding:12px 16px; border:0; border-radius:12px; background:var(--accent); color:#071018; font-weight:700; cursor:pointer; }
+    button:disabled { opacity:.6; cursor:wait; }
+    .card { margin-top:18px; background:var(--card); border:1px solid #243055; border-radius:16px; padding:16px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+    .metric { background:#0e1528; border-radius:12px; padding:12px; }
+    .metric .k { color:var(--muted); font-size:12px; }
+    .metric .v { font-size:1.1rem; margin-top:4px; font-variant-numeric: tabular-nums; }
+    .flags li { margin: 6px 0; }
+    .high { color: var(--bad); }
+    .watch { color: var(--warn); }
+    .info { color: var(--ok); }
+    pre { white-space: pre-wrap; word-break: break-word; background:#0e1528; padding:14px; border-radius:12px; font-size:13px; line-height:1.45; }
+    .attr { margin-top: 18px; color: var(--muted); font-size: 12px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="banner" id="banner">loading mode…</div>
+    <h1>Solana DD Scout</h1>
+    <p class="sub">AI-style due-diligence agent for Solana tokens. CoinGecko market data drives the memo; Solana RPC checks mint/freeze authority and supply. Every figure is sourced. Not investment advice.</p>
+    <div class="row">
+      <input id="q" placeholder="BONK, jupiter-exchange-solana, or a Solana mint address" value="BONK" />
+      <button id="go">Run due diligence</button>
+    </div>
+    <div class="card" id="summary" hidden>
+      <div class="grid" id="metrics"></div>
+      <h3>Flags</h3>
+      <ul class="flags" id="flags"></ul>
+    </div>
+    <div class="card" id="memoCard" hidden>
+      <h3>Grounded memo</h3>
+      <pre id="memo"></pre>
+    </div>
+    <p class="attr">Market data by <a href="https://www.coingecko.com/en/api" style="color:var(--accent)">CoinGecko API</a>. This demo is not affiliated with CoinGecko.</p>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    async function refreshHealth() {
+      const r = await fetch('/api/health');
+      const j = await r.json();
+      $('banner').textContent = j.banner || ('mode=' + j.mode);
+      if ((j.mode || '').includes('fixture') || (j.banner || '').includes('FIXTURE')) {
+        $('banner').style.color = '#ffd166';
+      }
+    }
+    function usd(n) {
+      if (n == null) return 'n/a';
+      if (Math.abs(n) >= 1e9) return '$' + (n/1e9).toFixed(2) + 'B';
+      if (Math.abs(n) >= 1e6) return '$' + (n/1e6).toFixed(2) + 'M';
+      if (Math.abs(n) >= 1) return '$' + Number(n).toLocaleString();
+      return '$' + Number(n).toPrecision(4);
+    }
+    function metric(k, v) {
+      return '<div class="metric"><div class="k">' + k + '</div><div class="v">' + v + '</div></div>';
+    }
+    $('go').onclick = async () => {
+      const q = $('q').value.trim();
+      if (!q) return;
+      $('go').disabled = true;
+      try {
+        const r = await fetch('/api/dd?q=' + encodeURIComponent(q));
+        const j = await r.json();
+        if (j.error) throw new Error(j.error);
+        $('summary').hidden = false;
+        $('memoCard').hidden = false;
+        $('metrics').innerHTML = [
+          metric('Risk', j.riskScore + '/100 (' + j.riskLabel + ')'),
+          metric('Price', usd(j.coin.currentPriceUsd)),
+          metric('Market cap', usd(j.coin.marketCapUsd)),
+          metric('24h vol', usd(j.coin.totalVolumeUsd)),
+          metric('24h Δ', (j.coin.priceChangePercentage24h == null ? 'n/a' : j.coin.priceChangePercentage24h.toFixed(2) + '%')),
+          metric('Mint auth', j.solana ? (j.solana.mintAuthority ?? 'null') : 'n/a'),
+          metric('Freeze auth', j.solana ? (j.solana.freezeAuthority ?? 'null') : 'n/a'),
+          metric('Data mode', j.dataMode),
+        ].join('');
+        $('flags').innerHTML = (j.flags || []).map(f => '<li class="' + f.severity + '"><strong>' + f.severity.toUpperCase() + '</strong> <code>' + f.code + '</code> — ' + f.message + '</li>').join('');
+        $('memo').textContent = j.memoMarkdown;
+        $('banner').textContent = j.dataMode === 'fixture' ? 'DATA MODE: FIXTURE (not live)' : 'DATA MODE: LIVE';
+      } catch (e) {
+        alert(String(e));
+      } finally {
+        $('go').disabled = false;
+      }
+    };
+    refreshHealth();
+  </script>
+</body>
+</html>
