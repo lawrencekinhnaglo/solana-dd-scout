@@ -94,8 +94,7 @@ test/             node:test suite
 
 ![Architecture](demo-screenshots/03-architecture.png)
 
-Short local demo video (46s): `demo-screenshots/solana-dd-scout-demo.mp4`  
-More transcripts/API captures: `../demo/`
+Short demo video (46s): [demo-screenshots/solana-dd-scout-demo.mp4](demo-screenshots/solana-dd-scout-demo.mp4)
 
 ## Hackathon notes
 
