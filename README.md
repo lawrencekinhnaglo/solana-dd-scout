@@ -94,7 +94,9 @@ test/             node:test suite
 
 ![Architecture](demo-screenshots/03-architecture.png)
 
-Short demo video (46s): [demo-screenshots/solana-dd-scout-demo.mp4](demo-screenshots/solana-dd-scout-demo.mp4)
+Demo video (46s, Unlisted YouTube, anyone with the link can watch): https://youtu.be/rqOoNw9PgX4
+
+The same file is in the repo: [demo-screenshots/solana-dd-scout-demo.mp4](demo-screenshots/solana-dd-scout-demo.mp4)
 
 ## Hackathon notes
 
